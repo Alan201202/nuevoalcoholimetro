@@ -4,7 +4,7 @@ import pickle
 import os
 
 class MLEngine:
-    def __init__(self, model_path="src/engines/model.pkl", weight_ml=0.65, weight_heuristic=0.35):
+    def __init__(self, model_path="src/engines/model.pkl", weight_ml=0.35, weight_heuristic=0.65):
         self.model_path = model_path
         self.weight_ml = weight_ml
         self.weight_heuristic = weight_heuristic
@@ -64,11 +64,11 @@ class MLEngine:
                 features = np.array([[ear, perclos, bpm, mean_ear, gaze_jitter, pitch, pitch_std]])
                 p_ml = float(self.model.predict_proba(features)[0][1])
                 
-                # Fusión ponderada: 65% ML + 35% Biomecánica
-                p_final = (self.weight_ml * p_ml) + (self.weight_heuristic * p_heuristic)
+                # Fusión ponderada: 65% Biomecánica + 35% ML
+                p_final = (self.weight_heuristic * p_heuristic) + (self.weight_ml * p_ml)
                 return float(np.clip(p_final, 0.0, 1.0)), p_ml, p_heuristic
             except Exception:
                 pass
 
-        # Fallback cuando aún no se ha entrenado el .pkl
+        # Fallback cuando aún no se ha entrenado o cargado el .pkl
         return p_heuristic, 0.0, p_heuristic
